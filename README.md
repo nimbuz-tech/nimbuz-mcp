@@ -40,7 +40,7 @@ Your AI client starts `nimbuz-mcp` on your own machine and talks to it over stdi
 
 ## Get an API key
 
-1. In the Nimbuz portal, open *Account → API keys* and create a key. It looks like `nmz_<12 hex>_<secret>`.
+1. In the Nimbuz portal, open *Account Information → API Keys* and create a key. It looks like `nmz_<12 hex>_<secret>`.
 2. Choose what it may do: permissions per project, environment and action, an optional endpoint allow-list and an optional expiry.
 3. Give it to the server, in **one** of two ways:
    - **`NIMBUZ_API_KEY`** in the server's environment, as in the setup examples below. Simplest; the client stores the key in its MCP config.
