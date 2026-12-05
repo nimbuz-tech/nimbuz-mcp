@@ -1,0 +1,49 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nimbuz-tech/nimbuz-mcp",
+  "title": "Nimbuz Cloud",
+  "description": "Manage Nimbuz Cloud projects, environments, apps, managed tools, logs and metrics from AI agents.",
+  "repository": {
+    "url": "https://github.com/nimbuz-tech/nimbuz-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://nimbuz.tech",
+  "version": "0.2.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@nimbuz-tech/mcp",
+      "version": "0.2.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "NIMBUZ_API_KEY",
+          "description": "Nimbuz account API key (nmz_…). Optional if `nimbuz login` saved one.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "NIMBUZ_PROJECT",
+          "description": "Default project name or ID.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "NIMBUZ_ENV",
+          "description": "Default environment name or ID.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "NIMBUZ_MCP_READ_ONLY",
+          "description": "Set to true to hide every tool that changes something.",
+          "isRequired": false,
+          "format": "boolean"
+        }
+      ]
+    }
+  ]
+}

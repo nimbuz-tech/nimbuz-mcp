@@ -3,13 +3,14 @@
 **Let Claude, Cursor and other AI agents work with [Nimbuz Cloud](https://nimbuz.tech)**: projects, environments, apps, managed tools, logs, metrics and billing, through the [Model Context Protocol](https://modelcontextprotocol.io).
 
 ```bash
-npx @nimbuz-tech/cli login                       # once: save an account API key with the Nimbuz CLI
-claude mcp add nimbuz -- npx -y @nimbuz-tech/mcp  # add the server to Claude Code
+claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -- npx -y @nimbuz-tech/mcp
 ```
+
+Create the key in the Nimbuz portal under *Account → API keys*. Using the [Nimbuz CLI](https://www.npmjs.com/package/@nimbuz-tech/cli) already? Run `nimbuz login` once and leave out `-e NIMBUZ_API_KEY=…`: the server reuses the CLI's key.
 
 Then ask: *"Why is the api app in shop-api production failing?"*, *"Deploy github.com/acme/web to staging"* or *"How much have I spent this month?"*
 
-> **Status: 0.2.** Reads and changes projects, environments, apps, managed tools, domains, AI endpoints and cron jobs. Set `NIMBUZ_MCP_READ_ONLY=true` to only look.
+> **Status: 0.2.** Reads and changes projects, environments, apps, managed tools, domains, AI endpoints and cron jobs. Set `NIMBUZ_MCP_READ_ONLY=true` to only look. Listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.nimbuz-tech/nimbuz-mcp) as `io.github.nimbuz-tech/nimbuz-mcp`.
 
 ## How it works
 
@@ -18,9 +19,11 @@ Your AI client starts `nimbuz-mcp` on your machine and talks to it over stdin/st
 ## Requirements
 
 - Node.js 18 or newer
-- A Nimbuz **account API key** (`nmz_…`), created in the portal under *Account → API keys*. Use **one** of:
-  - `nimbuz login` with the [Nimbuz CLI](https://www.npmjs.com/package/@nimbuz-tech/cli). The server reads the key and account ID the CLI saved (`~/.nimbuz-cli/config.json`), re-read on every call, so no restart is needed after a new login.
-  - `NIMBUZ_API_KEY` set in the server's environment (wins over the CLI's key).
+- A Nimbuz **account API key** (`nmz_…`), created in the portal under *Account → API keys*. Give it to the server in **one** of two ways:
+  - `NIMBUZ_API_KEY` in the server's environment, as in the commands below. Simplest; the client keeps the key in its MCP config.
+  - `nimbuz login` with the [Nimbuz CLI](https://www.npmjs.com/package/@nimbuz-tech/cli). The key is saved in `~/.nimbuz-cli/config.json` (readable only by you), never lands in your shell history, and is shared with the CLI. The server re-reads it on every call, so no restart is needed after a new login.
+
+  `NIMBUZ_API_KEY` wins when both are set.
 
 What the key may do is set in the portal: permissions per project, environment and action, an optional endpoint allow-list and an optional expiry. A good pattern is a dedicated key for your AI client, for example read-only everywhere and write access only on staging. Keys can never manage users, policies, 2FA or other keys. The key is sent as `X-API-Key` and shown only masked (`nmz_<id>_…`).
 
@@ -29,12 +32,14 @@ What the key may do is set in the portal: permissions per project, environment a
 ### Claude Code
 
 ```bash
+claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -- npx -y @nimbuz-tech/mcp
+# with a default project and environment:
+claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -e NIMBUZ_PROJECT=shop-api -e NIMBUZ_ENV=production -- npx -y @nimbuz-tech/mcp
+# key saved by `nimbuz login` instead:
 claude mcp add nimbuz -- npx -y @nimbuz-tech/mcp
-# with defaults and its own key:
-claude mcp add nimbuz -e NIMBUZ_PROJECT=shop-api -e NIMBUZ_ENV=production -e NIMBUZ_API_KEY=nmz_… -- npx -y @nimbuz-tech/mcp
 ```
 
-Use `--scope project` to save it in `.mcp.json` for your team, or `--scope user` for every project.
+Add `--scope user` to use it in every project. `--scope project` writes `.mcp.json` for your team: don't put a key there; let each person use `nimbuz login`.
 
 ### Claude Desktop, Cursor, VS Code, Windsurf
 
@@ -46,7 +51,7 @@ Add this to the client's MCP config (Claude Desktop: *Settings → Developer →
     "nimbuz": {
       "command": "npx",
       "args": ["-y", "@nimbuz-tech/mcp"],
-      "env": { "NIMBUZ_PROJECT": "shop-api", "NIMBUZ_ENV": "production" }
+      "env": { "NIMBUZ_API_KEY": "nmz_…" }
     }
   }
 }

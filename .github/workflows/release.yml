@@ -1,0 +1,99 @@
+# Publishes a release when a tag vX.Y.Z is pushed:
+#   1. tests, then `npm publish` with npm trusted publishing (no token; provenance is automatic)
+#   2. waits until npm serves the new version
+#   3. publishes server.json to the MCP Registry (https://registry.modelcontextprotocol.io), signed in with GitHub OIDC
+#
+# One-time setup on npmjs.com: package @nimbuz-tech/mcp → Settings → Trusted publishing → GitHub Actions,
+# organization "nimbuz-tech", repository "nimbuz-mcp", workflow "release.yml", allow `npm publish`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing and MCP Registry login
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.21
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Check the tag matches package.json and server.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg=$(node -p "require('./package.json').version")
+          srv=$(node -p "require('./server.json').version")
+          echo "tag=$tag package.json=$pkg server.json=$srv"
+          [ "$tag" = "$pkg" ] && [ "$tag" = "$srv" ] || { echo "::error::Tag v$tag must match package.json ($pkg) and server.json ($srv)."; exit 1; }
+          echo "VERSION=$pkg" >> "$GITHUB_ENV"
+          echo "PACKAGE=$(node -p "require('./package.json').name")" >> "$GITHUB_ENV"
+
+      - name: Use npm 11.5.1 or newer (trusted publishing)
+        run: |
+          npm --version
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)" || npm install -g npm@11
+          npm --version
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Publish to npm
+        run: |
+          if [ "$(npm view "$PACKAGE@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "$PACKAGE@$VERSION is already on npm; skipping."
+          else
+            npm publish
+          fi
+
+      - name: Wait for npm to serve the new version
+        run: |
+          for i in $(seq 1 60); do
+            if [ "$(npm view "$PACKAGE@$VERSION" mcpName 2>/dev/null)" = "$(node -p "require('./package.json').mcpName")" ]; then
+              echo "Visible on npm after ~$((i * 10))s."; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$PACKAGE@$VERSION is not visible on npm after 10 minutes."; exit 1
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          file=mcp-publisher_linux_amd64.tar.gz
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$file" "$base/$file"
+          curl -fsSL -o "$file.sigstore.json" "$base/$file.sigstore.json"
+          cosign verify-blob "$file" \
+            --bundle "$file.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+          tar xzf "$file" mcp-publisher
+          ./mcp-publisher --help > /dev/null
+
+      - name: Publish to the MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+
+      - name: Summary
+        run: |
+          {
+            echo "### Released $PACKAGE@$VERSION"
+            echo "- npm: https://www.npmjs.com/package/$PACKAGE/v/$VERSION"
+            echo "- MCP Registry: https://registry.modelcontextprotocol.io/v0.1/servers?search=$(node -p "require('./server.json').name")"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-12-05
+
+- Listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.nimbuz-tech/nimbuz-mcp` (`mcpName` in package.json, `server.json`).
+- Releases are published from GitHub Actions: npm with trusted publishing and provenance, then the MCP Registry.
+- README: the quick start is one command with `NIMBUZ_API_KEY`; `nimbuz login` is the alternative.
+- package.json links to the GitHub repository.
+
 ## 0.2.0 — 2026-12-05
 
 Changes, and account API keys.

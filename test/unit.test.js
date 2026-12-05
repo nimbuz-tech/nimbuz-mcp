@@ -136,3 +136,15 @@ test("loadCliProfile reads the CLI's v2 config and ignores a missing file", asyn
   const dir = await tempConfigDir({ apiKey: API_KEY, project: { id: "p", name: "shop-api" } });
   assert.equal(loadCliProfile({ dir }).project.name, "shop-api");
 });
+
+test("server.json (MCP Registry entry) matches package.json", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const server = JSON.parse(await readFile(new URL("../server.json", import.meta.url), "utf8"));
+  assert.equal(server.name, pkg.mcpName, "the registry checks mcpName in the npm package");
+  assert.equal(server.version, pkg.version);
+  assert.equal(server.packages[0].identifier, pkg.name);
+  assert.equal(server.packages[0].version, pkg.version);
+  assert.ok(server.description.length <= 100, "the registry limits descriptions to 100 characters");
+  assert.equal(pkg.repository.url, "git+https://github.com/nimbuz-tech/nimbuz-mcp.git", "npm trusted publishing needs the exact repo");
+});
