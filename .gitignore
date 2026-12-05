@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.log
+
+# Internal design notes (backend details); kept local, not published.
+PLAN.md

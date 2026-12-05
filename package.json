@@ -1,0 +1,57 @@
+{
+  "name": "@nimbuz-tech/mcp",
+  "version": "0.2.0",
+  "description": "Model Context Protocol (MCP) server for Nimbuz Cloud — lets AI agents work with projects, environments, apps, managed tools, logs, metrics and billing.",
+  "type": "module",
+  "bin": {
+    "nimbuz-mcp": "bin/nimbuz-mcp.js"
+  },
+  "main": "src/server.js",
+  "exports": {
+    ".": "./src/server.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/nimbuz-mcp.js",
+    "test": "node --test test/*.test.js",
+    "inspect": "npx @modelcontextprotocol/inspector node ./bin/nimbuz-mcp.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "nimbuz",
+    "nimbuz-cloud",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "claude",
+    "paas",
+    "deploy"
+  ],
+  "homepage": "https://github.com/nimbuz-tech/nimbuz-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nimbuz-tech/nimbuz-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nimbuz-tech/nimbuz-mcp/issues"
+  },
+  "author": "Nimbuz <https://nimbuz.tech>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
