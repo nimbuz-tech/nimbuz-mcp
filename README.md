@@ -7,8 +7,10 @@
 
 **Let Claude, Cursor, VS Code and other AI agents work with [Nimbuz Cloud](https://nimbuz.tech)**: projects, environments, apps, managed tools, domains, AI endpoints, cron jobs, logs, metrics and billing, through the [Model Context Protocol](https://modelcontextprotocol.io).
 
+Replace `YOUR_NIMBUZ_API_KEY` with a key from the Nimbuz portal (*Account Information → API Keys*), or [skip it with `nimbuz login`](#get-an-api-key):
+
 ```bash
-claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -- npx -y @nimbuz-tech/mcp
+claude mcp add nimbuz -e NIMBUZ_API_KEY=YOUR_NIMBUZ_API_KEY -- npx -y @nimbuz-tech/mcp
 ```
 
 Then ask things like:
@@ -52,22 +54,22 @@ Your AI client starts `nimbuz-mcp` on your own machine and talks to it over stdi
 
 ## Set up your client
 
-All clients run the same command, `npx -y @nimbuz-tech/mcp`, which needs [Node.js](https://nodejs.org) 18 or newer. Replace `nmz_…` with your key, or leave the key out if you used `nimbuz login`.
+All clients run the same command, `npx -y @nimbuz-tech/mcp`, which needs [Node.js](https://nodejs.org) 18 or newer. Replace `YOUR_NIMBUZ_API_KEY` with your key (it starts with `nmz_`; see [Get an API key](#get-an-api-key)), or leave the key out if you used `nimbuz login`.
 
 ### Claude Code
 
 ```bash
-claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -- npx -y @nimbuz-tech/mcp
+claude mcp add nimbuz -e NIMBUZ_API_KEY=YOUR_NIMBUZ_API_KEY -- npx -y @nimbuz-tech/mcp
 ```
 
 Variations:
 
 ```bash
 # with a default project and environment
-claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -e NIMBUZ_PROJECT=shop-api -e NIMBUZ_ENV=production -- npx -y @nimbuz-tech/mcp
+claude mcp add nimbuz -e NIMBUZ_API_KEY=YOUR_NIMBUZ_API_KEY -e NIMBUZ_PROJECT=shop-api -e NIMBUZ_ENV=production -- npx -y @nimbuz-tech/mcp
 
 # read-only: no tool that changes anything is loaded
-claude mcp add nimbuz -e NIMBUZ_API_KEY=nmz_… -e NIMBUZ_MCP_READ_ONLY=true -- npx -y @nimbuz-tech/mcp
+claude mcp add nimbuz -e NIMBUZ_API_KEY=YOUR_NIMBUZ_API_KEY -e NIMBUZ_MCP_READ_ONLY=true -- npx -y @nimbuz-tech/mcp
 
 # key saved by `nimbuz login`
 claude mcp add nimbuz -- npx -y @nimbuz-tech/mcp
@@ -85,7 +87,7 @@ Add `--scope user` to use it in every project. `--scope project` writes `.mcp.js
     "nimbuz": {
       "command": "npx",
       "args": ["-y", "@nimbuz-tech/mcp"],
-      "env": { "NIMBUZ_API_KEY": "nmz_…" }
+      "env": { "NIMBUZ_API_KEY": "YOUR_NIMBUZ_API_KEY" }
     }
   }
 }
