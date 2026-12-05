@@ -207,7 +207,7 @@ export function register(server, options) {
     kind: "write",
     idempotent: true,
     description: "Changes settings of an installed tool and/or whether it is publicly exposed. Only the given values change.",
-    input: { tool: toolArg, values: valueMap.optional(), public: z.boolean().optional().describe("Expose publicly (true) or make private (false)."), ...scopeShape },
+    input: { tool: toolArg, values: valueMap.optional().describe("Settings to change, key → value; settings you leave out keep their current value."), public: z.boolean().optional().describe("Expose publicly (true) or make private (false)."), ...scopeShape },
     run: async (args, session) => {
       if (!Object.keys(args.values ?? {}).length && args.public === undefined) throw new ToolError("Nothing to update.", { hint: "Pass values and/or public." });
       const scope = await session.scope(args);
@@ -257,7 +257,7 @@ export function register(server, options) {
     kind: "write",
     idempotent: true,
     description: "Stops an installed tool (keeps its data) or starts it again.",
-    input: { tool: toolArg, action: z.enum(["start", "stop"]), ...scopeShape },
+    input: { tool: toolArg, action: z.enum(["start", "stop"]).describe("start resumes a stopped tool, stop scales it to zero replicas."), ...scopeShape },
     run: async (args, session) => {
       const scope = await session.scope(args);
       const tool = await session.tool(scope, args.tool);

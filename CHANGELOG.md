@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 — 2026-12-05
+
+Documentation release; no behaviour changes.
+
+- README rewritten: setup for Claude Code, Claude Desktop, Cursor, VS Code (key prompt via `inputs`) and Windsurf, how API keys and permissions work, a tool overview, safety for changes and a troubleshooting table.
+- New `docs/TOOLS.md`: every tool with its inputs, generated from the code by `npm run docs`; a test keeps it current.
+- New `CONTRIBUTING.md` (setup, layout, adding a tool, releases) and `SECURITY.md` (reporting, how keys and data are handled).
+- Every tool input now has a description, which also helps models call the tools correctly.
+
 ## 0.2.1 — 2026-12-05
 
 - Listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.nimbuz-tech/nimbuz-mcp` (`mcpName` in package.json, `server.json`).

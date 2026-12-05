@@ -1,6 +1,6 @@
 {
   "name": "@nimbuz-tech/mcp",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "mcpName": "io.github.nimbuz-tech/nimbuz-mcp",
   "description": "Model Context Protocol (MCP) server for Nimbuz Cloud — lets AI agents work with projects, environments, apps, managed tools, logs, metrics and billing.",
   "type": "module",
@@ -22,7 +22,8 @@
     "start": "node ./bin/nimbuz-mcp.js",
     "test": "node --test test/*.test.js",
     "inspect": "npx @modelcontextprotocol/inspector node ./bin/nimbuz-mcp.js",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "docs": "node scripts/gen-docs.js"
   },
   "keywords": [
     "nimbuz",
