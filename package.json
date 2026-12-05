@@ -1,6 +1,6 @@
 {
   "name": "@nimbuz-tech/mcp",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "mcpName": "io.github.nimbuz-tech/nimbuz-mcp",
   "description": "Model Context Protocol (MCP) server for Nimbuz Cloud — lets AI agents work with projects, environments, apps, managed tools, logs, metrics and billing.",
   "type": "module",

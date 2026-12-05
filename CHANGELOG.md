@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 — 2026-12-05
+
+Documentation release; no behaviour changes.
+
+- README: the portal menu for API keys is *Account Information → API Keys*.
+
 ## 0.2.2 — 2026-12-05
 
 Documentation release; no behaviour changes.
