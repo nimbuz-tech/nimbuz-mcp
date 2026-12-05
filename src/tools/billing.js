@@ -49,9 +49,9 @@ export function register(server, options) {
     description: "Lists the account's invoices, newest first.",
     input: {
       period: z.string().regex(/^\d{4}-\d{2}$/).optional().describe("Billing month YYYY-MM."),
-      type: z.enum(["usage", "adhoc"]).optional(),
+      type: z.enum(["usage", "adhoc"]).optional().describe("usage = monthly usage invoices, adhoc = one-off charges."),
       limit: z.number().int().min(1).max(100).optional().describe("Default 20."),
-      offset: z.number().int().min(0).optional()
+      offset: z.number().int().min(0).optional().describe("Invoices to skip, for paging (default 0).")
     },
     run: async (args, session) => {
       const body = await session.api.get("pricing/v1/invoices", {

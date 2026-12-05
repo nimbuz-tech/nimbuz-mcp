@@ -148,3 +148,10 @@ test("server.json (MCP Registry entry) matches package.json", async () => {
   assert.ok(server.description.length <= 100, "the registry limits descriptions to 100 characters");
   assert.equal(pkg.repository.url, "git+https://github.com/nimbuz-tech/nimbuz-mcp.git", "npm trusted publishing needs the exact repo");
 });
+
+test("docs/TOOLS.md is up to date (run `npm run docs`)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { renderToolsDoc } = await import("../scripts/gen-docs.js");
+  const committed = await readFile(new URL("../docs/TOOLS.md", import.meta.url), "utf8");
+  assert.equal(committed, await renderToolsDoc());
+});

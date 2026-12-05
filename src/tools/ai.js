@@ -153,7 +153,7 @@ export function register(server, options) {
     kind: "write",
     idempotent: true,
     description: "Sets the requests-per-minute limit of an AI endpoint's active key.",
-    input: { endpoint: endpointArg, requestsPerMinute: z.number().int().min(1), keyId: z.string().optional().describe("Key ID (default: the active key).") },
+    input: { endpoint: endpointArg, requestsPerMinute: z.number().int().min(1).describe("Maximum requests per minute for the key."), keyId: z.string().optional().describe("Key ID (default: the active key).") },
     run: async (args, session) => {
       const llm = matchByName(await endpoints(session), args.endpoint, { kind: "AI endpoint" });
       const keys = asArray(llm.keys);

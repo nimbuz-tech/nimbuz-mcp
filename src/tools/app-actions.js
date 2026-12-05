@@ -29,9 +29,9 @@ const settingsShape = {
     .describe("Autoscaling bounds {min, max}, or false to turn autoscaling off."),
   port: z.number().int().min(1).max(65535).optional().describe("Container port the app listens on."),
   healthPath: z.string().optional().describe("HTTP health-check path, e.g. /health."),
-  installCommand: z.string().optional(),
-  buildCommand: z.string().optional(),
-  startCommand: z.string().optional(),
+  installCommand: z.string().optional().describe("Command that installs dependencies, e.g. npm ci (default: auto-detect)."),
+  buildCommand: z.string().optional().describe("Command that builds the app, e.g. npm run build (default: auto-detect)."),
+  startCommand: z.string().optional().describe("Command that starts the app, e.g. node server.js (default: auto-detect)."),
   storage: z.string().optional().describe("Persistent volume size, e.g. 1Gi.")
 };
 
@@ -170,7 +170,7 @@ export function register(server, options) {
     kind: "write",
     idempotent: true,
     description: "Stops (scales to zero, keeps configuration; stopped apps are not billed for compute), starts again, or restarts an app.",
-    input: { app: appArg, action: z.enum(["start", "stop", "restart"]), ...waitShape, ...scopeShape },
+    input: { app: appArg, action: z.enum(["start", "stop", "restart"]).describe("start resumes a stopped app, stop scales it to zero replicas, restart restarts its instances."), ...waitShape, ...scopeShape },
     run: async (args, session, extra) => {
       const scope = await session.scope(args);
       const ref = await appRef(session, scope, args.app);

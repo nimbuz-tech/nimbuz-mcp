@@ -134,7 +134,7 @@ export function register(server, options) {
     description: "Creates a project together with its first environment (default \"production\"). Check get_account_limits if the account may be at its project limit.",
     input: {
       name: nameArg("Project"),
-      description: z.string().optional(),
+      description: z.string().optional().describe("Short description shown in the portal."),
       environment: z.string().optional().describe('Name of the first environment (default "production").'),
       region: z.string().optional().describe(`Region (default ${DEFAULT_REGION}).`)
     },
@@ -155,7 +155,7 @@ export function register(server, options) {
     kind: "write",
     idempotent: true,
     description: "Renames a project or changes its description.",
-    input: { project: scopeShape.project, name: z.string().optional().describe("New name."), description: z.string().optional() },
+    input: { project: scopeShape.project, name: z.string().optional().describe("New name."), description: z.string().optional().describe("New description.") },
     run: async (args, session) => {
       if (args.name === undefined && args.description === undefined) throw new ToolError("Nothing to update.", { hint: "Pass name and/or description." });
       const ref = await session.project(args.project);

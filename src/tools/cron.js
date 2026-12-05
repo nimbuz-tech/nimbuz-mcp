@@ -39,7 +39,7 @@ export function register(server, options) {
     input: {
       cronjob: z.string().optional().describe("Cron job name or ID (default: all cron jobs)."),
       ...scopeShape,
-      status: z.enum(["running", "success", "failed", "unknown"]).optional(),
+      status: z.enum(["running", "success", "failed", "unknown"]).optional().describe("Only executions with this status."),
       since: z.string().optional().describe('Only runs after this time, e.g. "24h" or an ISO date.'),
       limit: z.number().int().min(1).max(200).optional().describe("Default 20.")
     },
@@ -69,13 +69,13 @@ export function register(server, options) {
       name: z.string().describe("Job name: 3-40 lowercase letters, digits or dashes."),
       schedule: z.string().describe('Cron expression, e.g. "0 */6 * * *" (every 6 hours, UTC).'),
       repo: z.string().optional().describe("Git repository URL or owner/repo."),
-      branch: z.string().optional(),
+      branch: z.string().optional().describe("Git branch (default main)."),
       archive: z.string().optional().describe("Instead of Git: absolute path to a local .zip/.tar."),
-      dir: z.string().optional(),
-      dockerfile: z.string().optional(),
+      dir: z.string().optional().describe("Sub-folder of the repository to build."),
+      dockerfile: z.string().optional().describe("Dockerfile name (default: auto-detect / buildpacks)."),
       instance: z.string().optional().describe("Instance type (default small.m)."),
-      env: vars.optional(),
-      secrets: vars.optional(),
+      env: vars.optional().describe("Environment variables KEY → value."),
+      secrets: vars.optional().describe("Secret variables KEY → value (masked in all output)."),
       paused: z.boolean().optional().describe("Create it disabled."),
       ...scopeShape
     },
@@ -109,7 +109,7 @@ export function register(server, options) {
     kind: "write",
     idempotent: true,
     description: "Enables (start) or disables (stop) a cron job's schedule.",
-    input: { cronjob: cronArg, action: z.enum(["start", "stop"]), ...scopeShape },
+    input: { cronjob: cronArg, action: z.enum(["start", "stop"]).describe("start enables the schedule, stop disables it."), ...scopeShape },
     run: async (args, session) => {
       const scope = await session.scope(args);
       const job = matchByName(await listCronjobs(session, scope), args.cronjob, { kind: "cron job" });
